@@ -1,0 +1,37 @@
+{
+  "name": "Atlas Recall",
+  "short_name": "Atlas Recall",
+  "description": "Learn any topic with active recall, adaptive spaced repetition, connected notes, and practical application.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#141018",
+  "theme_color": "#141018",
+  "orientation": "portrait-primary",
+  "categories": ["education", "productivity", "games"],
+  "lang": "it",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Combatti",
+      "short_name": "Combatti",
+      "description": "Apri subito il richiamo attivo.",
+      "url": "./index.html#review",
+      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    },
+    {
+      "name": "Sfide",
+      "short_name": "Sfide",
+      "description": "Apri le sfide giornaliere.",
+      "url": "./index.html#repetitions",
+      "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+    }
+  ]
+}

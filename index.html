@@ -1,0 +1,1187 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#141018" />
+    <meta name="description" content="Atlas Recall: apprendi qualsiasi argomento con active recall, ripetizione adattiva, note collegate e applicazione reale." />
+    <title>Atlas Recall</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Sistema scientifico di apprendimento</p>
+          <h1>Atlas Recall</h1>
+        </div>
+        <div class="top-actions">
+          <button class="icon-button text-action" id="tutorialBtn" type="button" title="Guida" aria-label="Guida" onclick="window.__atlasOpenGuide && window.__atlasOpenGuide()">
+            <span>Guida</span>
+          </button>
+          <button class="icon-button text-action" id="exportBtn" type="button" title="Esporta dati" aria-label="Esporta dati">
+            <span>Esporta</span>
+          </button>
+          <button class="icon-button danger text-action" id="resetBtn" type="button" title="Cancella tutto" aria-label="Cancella tutto">
+            <span>Reset</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="tutorial-overlay hidden" id="tutorialOverlay" aria-label="Guida rapida">
+        <div class="tutorial-modal">
+            <div class="tutorial-header">
+              <div>
+              <p class="eyebrow" id="tutorialEyebrow">Guida rapida</p>
+              <h2 id="tutorialTitle">Come orientarti in Atlas Recall</h2>
+              <p id="tutorialSubtitle">Una guida rapida, sezione per sezione, per usare l'app come supporto reale per mente, memoria e studio.</p>
+              </div>
+            <button class="secondary-button compact" id="tutorialCloseBtn" type="button" onclick="window.__atlasCloseGuide && window.__atlasCloseGuide()">Inizia</button>
+          </div>
+          <div id="tutorialSteps" class="tutorial-step-grid"></div>
+        </div>
+      </section>
+
+      <main>
+        <section class="lore-gate" aria-label="Introduzione al sistema">
+          <div class="lore-copy">
+            <p class="eyebrow" id="loreEyebrow">Sistema guidato</p>
+            <h2 id="loreTitle">Un solo strumento per capire, memorizzare e applicare qualsiasi argomento.</h2>
+            <p id="loreSubtitle">Inserisci un tema di studio e il sistema costruisce un percorso chiaro: struttura, domande, ripassi, applicazioni e verifica finale.</p>
+            <p class="lore-signal" id="loreSignal">Inizia scegliendo un nome utente e una modalità di studio.</p>
+          </div>
+          <div class="mission-brief">
+            <p class="eyebrow" id="guideEyebrow">Come si usa</p>
+            <ol id="guideSteps">
+              <li>Scegli nome e modalità di studio.</li>
+              <li>Scrivi un argomento e genera il piano.</li>
+              <li>Crea schede, note e connessioni.</li>
+              <li>Segui ripassi, applicazioni e verifica finale.</li>
+            </ol>
+          </div>
+          <div class="inventory-panel">
+            <div class="inventory-head">
+              <span id="inventoryTitle">Stato rapido</span>
+              <strong id="inventoryCount">0 attivi</strong>
+            </div>
+            <div id="inventoryList" class="inventory-list"></div>
+          </div>
+        </section>
+
+        <section class="hero-profile" aria-label="Profilo utente">
+          <div>
+            <p class="eyebrow" id="profileEyebrow">Profilo</p>
+            <h2 id="profileGreeting">Scegli il tuo nome utente</h2>
+            <p id="profileSubtitle">Personalizza l’esperienza: il sistema userà il tuo nome e la tua modalità di studio per adattare ritmo e profondità.</p>
+          </div>
+          <form id="profileForm" class="profile-form">
+            <label>
+              <span id="usernameLabel">Nome utente</span>
+              <input id="usernameInput" maxlength="24" placeholder="Es. NovaRecall" />
+            </label>
+            <label>
+              <span id="journeyLabel">Modalità di studio</span>
+              <select id="journeyInput">
+                <option value="balanced">Standard</option>
+                <option value="speedrunner">Intensiva</option>
+                <option value="scholar">Approfondita</option>
+                <option value="warrior">Pratica</option>
+              </select>
+            </label>
+            <button class="primary-button compact" id="saveProfileBtn" type="submit">Salva profilo</button>
+          </form>
+        </section>
+
+        <section class="dashboard" aria-label="Cruscotto">
+          <div class="metric">
+            <span id="planCount">0</span>
+            <p>piani generati</p>
+          </div>
+          <button class="metric metric-button" id="dueMetricBtn" type="button">
+            <span id="dueCount">0</span>
+            <p>da ripassare oggi</p>
+          </button>
+          <button class="metric metric-button" id="totalMetricBtn" type="button">
+            <span id="totalCount">0</span>
+            <p>schede totali</p>
+          </button>
+          <button class="metric metric-button" id="masteryMetricBtn" type="button">
+            <span id="masteryScore">0%</span>
+            <p>stabilità media</p>
+          </button>
+        </section>
+
+        <section class="daily-dock hidden" id="dailyDock" aria-label="Uso quotidiano">
+          <div class="daily-dock-copy">
+            <p class="eyebrow" id="dailyDockEyebrow">Uso quotidiano</p>
+            <h2 id="dailyDockTitle">Rientra subito nel punto giusto</h2>
+            <p id="dailyDockText">Quando hai già materiale attivo, qui trovi il passo più utile da fare adesso.</p>
+          </div>
+          <div class="daily-dock-actions">
+            <button class="primary-button compact" id="dailyResumeBtn" type="button">Riprendi</button>
+            <button class="secondary-button compact" id="dailyTodayBtn" type="button">Oggi</button>
+            <button class="secondary-button compact" id="dailyStudyBtn" type="button">Studio</button>
+            <button class="mini-button" id="dailyCaptureBtn" type="button">Nuova scheda</button>
+            <button class="mini-button" id="dailyCalmBtn" type="button">Reset mente</button>
+          </div>
+        </section>
+
+        <section class="workspace">
+          <nav class="tabs" aria-label="Sezioni">
+            <button class="tab active" type="button" data-tab="planner">Percorso</button>
+            <button class="tab" type="button" data-tab="capture">Schede</button>
+            <button class="tab" type="button" data-tab="review">Studio</button>
+            <button class="tab" type="button" data-tab="repetitions">Oggi</button>
+            <button class="tab" type="button" data-tab="apply">Pratica</button>
+            <button class="tab" type="button" data-tab="board">Mappa</button>
+            <button class="tab" type="button" data-tab="reasoning">Idee</button>
+            <button class="tab" type="button" data-tab="diary">Diario</button>
+            <button class="tab" type="button" data-tab="anxiety">Ansia</button>
+            <button class="tab" type="button" data-tab="analytics">Dati</button>
+            <button class="tab" type="button" data-tab="library">Archivio</button>
+          </nav>
+
+          <section class="menu-guide" aria-label="Legenda del menu">
+            <p id="menuGuideText">Flusso principale: Percorso, Schede, Studio, Oggi, Pratica. Supporti: Mappa, Idee, Ansia, Dati, Archivio.</p>
+          </section>
+
+          <section class="workspace-guide" aria-label="Guida del settore attivo">
+            <div class="workspace-guide-main">
+              <p class="eyebrow" id="workspaceGuideEyebrow">Settore attivo</p>
+              <h3 id="workspaceGuideTitle">Percorso</h3>
+              <p id="workspaceGuideIntro">Qui imposti l'argomento e il sistema costruisce il percorso completo.</p>
+            </div>
+            <div class="workspace-guide-grid">
+              <article class="workspace-guide-block">
+                <strong id="workspaceGuideInputHeading">Qui inserisci</strong>
+                <p id="workspaceGuideInput">Argomento, obiettivo, tempo e quantità di studio.</p>
+              </article>
+              <article class="workspace-guide-block">
+                <strong id="workspaceGuideOutputHeading">Qui ottieni</strong>
+                <p id="workspaceGuideOutput">Piano, piramide, schede iniziali, ripassi e applicazioni.</p>
+              </article>
+              <article class="workspace-guide-block">
+                <strong id="workspaceGuideNextHeading">Prossima mossa</strong>
+                <p id="workspaceGuideNext">Genera il percorso e poi passa alle schede o alla mappa idee.</p>
+              </article>
+            </div>
+          </section>
+
+          <section class="review-return-shell hidden" id="reviewReturnShell" aria-label="Ritorno al ripasso">
+            <div class="review-return-card">
+              <div>
+                <strong id="reviewReturnTitle">Sei uscito da Ripasso</strong>
+                <p id="reviewReturnText">Consulta questa sezione e poi torna subito alla sessione di richiamo attivo.</p>
+              </div>
+              <button id="reviewReturnBtn" class="secondary-button compact" type="button">Torna a Ripasso</button>
+            </div>
+          </section>
+
+          <section class="section-rail-shell" aria-label="Scorciatoie della sezione">
+            <div id="sectionRail" class="section-rail"></div>
+          </section>
+
+          <section class="science-navigator-shell" aria-label="Direzione scientifica">
+            <article class="science-navigator-card">
+              <div class="science-navigator-main">
+                <p class="eyebrow">Direzione scientifica</p>
+                <h3 id="navigatorTitle">Imposta il primo percorso</h3>
+                <p id="navigatorBody">Il sistema ti suggerisce la prossima mossa con più supporto scientifico in base al tuo stato reale.</p>
+              </div>
+              <div class="science-navigator-side">
+                <strong>Perché</strong>
+                <p id="navigatorScience">Quando non c'è ancora un argomento attivo, conviene partire dal focus giusto e ridurre dispersione cognitiva.</p>
+              </div>
+              <div id="navigatorActions" class="inline-actions"></div>
+            </article>
+          </section>
+
+          <section class="panel active" id="planner">
+            <div class="section-heading">
+              <div>
+                <h2>Genera una sequenza di apprendimento</h2>
+                <p>Scrivi l'argomento: il sistema crea un percorso operativo usando la piramide delle evidenze, richiamo attivo, ripetizione dilazionata e applicazione reale.</p>
+              </div>
+            </div>
+
+            <article class="decision-matrix-card">
+              <div class="decision-matrix-head">
+                <div>
+                  <p class="eyebrow">Prima decidi, poi organizzi</p>
+                  <h3>Matrice di Eisenhower</h3>
+                  <p>Usala all'inizio per capire cosa fare subito, cosa pianificare, cosa ridurre e quale tema trasformare in percorso di studio.</p>
+                </div>
+                <button id="eisenhowerUseTopBtn" class="secondary-button compact" type="button">Usa il focus consigliato</button>
+              </div>
+
+              <form id="eisenhowerForm" class="card-form compact-form">
+                <label>
+                  Task o decisione
+                  <input id="eisenhowerTitleInput" maxlength="120" placeholder="Es. preparare diritto tributario, chiarire una priorità di lavoro, studiare anatomia..." />
+                </label>
+                <div class="grid-three">
+                  <label>
+                    Importanza
+                    <select id="eisenhowerImportanceInput">
+                      <option value="5">5 · Molto alta</option>
+                      <option value="4" selected>4 · Alta</option>
+                      <option value="3">3 · Media</option>
+                      <option value="2">2 · Bassa</option>
+                      <option value="1">1 · Minima</option>
+                    </select>
+                  </label>
+                  <label>
+                    Urgenza
+                    <select id="eisenhowerUrgencyInput">
+                      <option value="5">5 · Subito</option>
+                      <option value="4">4 · Oggi</option>
+                      <option value="3" selected>3 · A breve</option>
+                      <option value="2">2 · Può attendere</option>
+                      <option value="1">1 · Non urgente</option>
+                    </select>
+                  </label>
+                  <label>
+                    Nota rapida
+                    <input id="eisenhowerNoteInput" maxlength="140" placeholder="Vincolo, scadenza, dubbio o valore reale..." />
+                  </label>
+                </div>
+                <button id="eisenhowerAddBtn" class="primary-button" type="submit">Aggiungi alla matrice</button>
+              </form>
+
+              <p id="eisenhowerStatus" class="status-line">La matrice ti aiuta a scegliere la priorità prima di costruire il percorso.</p>
+              <div id="eisenhowerSuggestion" class="recall-advice-box"></div>
+              <div id="eisenhowerGrid" class="decision-matrix-grid"></div>
+            </article>
+
+            <form id="planForm" class="card-form">
+              <label>
+                Argomento
+                <input id="topicInput" required maxlength="120" placeholder="Es. diritto tributario, fotografia, Python, biologia cellulare..." />
+              </label>
+              <div class="grid-three">
+                <label>
+                  Obiettivo
+                  <select id="goalInput">
+                    <option value="comprendere">Comprendere rapidamente</option>
+                    <option value="esame">Preparare un esame</option>
+                    <option value="lavoro">Applicare al lavoro</option>
+                    <option value="performance">Migliorare una performance</option>
+                  </select>
+                </label>
+                <label>
+                  Tempo al giorno
+                  <select id="minutesInput">
+                    <option value="15">15 minuti</option>
+                    <option value="25" selected>25 minuti</option>
+                    <option value="45">45 minuti</option>
+                    <option value="60">60 minuti</option>
+                  </select>
+                </label>
+                <label>
+                  Orizzonte
+                  <select id="daysInput">
+                    <option value="7">7 giorni</option>
+                    <option value="14" selected>14 giorni</option>
+                    <option value="30">30 giorni</option>
+                  </select>
+                </label>
+              </div>
+              <div class="grid-two">
+                <label>
+                  Tempo totale per memorizzare
+                  <select id="totalHoursInput">
+                    <option value="1">1 ora</option>
+                    <option value="2" selected>2 ore</option>
+                    <option value="4">4 ore</option>
+                    <option value="8">8 ore</option>
+                    <option value="16">16 ore</option>
+                    <option value="30">30 ore</option>
+                  </select>
+                </label>
+                <label>
+                  Quantità di materiale
+                  <select id="volumeInput">
+                    <option value="breve">Breve: pochi concetti</option>
+                    <option value="media" selected>Media: capitolo/modulo</option>
+                    <option value="alta">Alta: corso/esame/progetto</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Ambito dell'argomento
+                <select id="domainInput">
+                  <option value="auto" selected>Automatico</option>
+                  <option value="empirical">Scienze empiriche</option>
+                  <option value="procedural">Matematica, codice, procedure</option>
+                  <option value="visual">Visuale e spaziale</option>
+                  <option value="language">Lingue</option>
+                  <option value="applied">Diritto, business, medicina, decisioni</option>
+                  <option value="humanities">Storia, filosofia, discipline umanistiche</option>
+                  <option value="performance">Performance e abilità pratiche</option>
+                </select>
+              </label>
+              <button class="primary-button" type="submit">Crea percorso</button>
+            </form>
+
+            <div class="plan-output hidden" id="planOutput">
+              <div class="plan-header">
+                <div>
+                  <p class="eyebrow">Piano attivo</p>
+                  <h3 id="planTitle"></h3>
+                </div>
+                <button id="seedCardsBtn" class="secondary-button" type="button">Genera schede iniziali</button>
+              </div>
+
+              <article class="dungeon-map-card">
+                <div class="dungeon-map-header">
+                  <div>
+                    <p class="eyebrow" id="dungeonEyebrow">Progressione di padronanza</p>
+                    <h3 id="dungeonTitle">Percorso a 5 livelli</h3>
+                    <p id="dungeonSubtitle">Avanzi completando richiamo, comprensione strutturata, applicazione e sintesi finale.</p>
+                  </div>
+                  <div class="xp-pill" id="dungeonStats">Livello 1 · 0%</div>
+                </div>
+                <div id="dungeonMap" class="dungeon-map" aria-label="Mappa di progressione"></div>
+                <div id="monsterDeck" class="monster-deck"></div>
+                <div id="finalBossBox" class="final-boss-box"></div>
+              </article>
+
+              <div class="topic-report-grid">
+                <article class="report-card">
+                  <h3 id="topicReportHeading">Resoconto dell'argomento</h3>
+                  <div id="topicReportBox" class="recall-advice-box"></div>
+                </article>
+                <article class="report-card">
+                  <h3 id="macroSetHeading">Macro-insiemi e piramidi</h3>
+                  <div id="macroSetList" class="quality-check-list"></div>
+                </article>
+              </div>
+
+              <div class="evidence-pyramid" id="evidencePyramid" aria-label="Piramide delle evidenze">
+                <div class="pyramid-level top"><strong>5</strong><span>Revisioni sistematiche e meta-analisi</span></div>
+                <div class="pyramid-level"><strong>4</strong><span>Studi sperimentali e test controllati</span></div>
+                <div class="pyramid-level"><strong>3</strong><span>Studi osservazionali e dati longitudinali</span></div>
+                <div class="pyramid-level"><strong>2</strong><span>Casi, esempi, report tecnici</span></div>
+                <div class="pyramid-level base"><strong>1</strong><span>Manuali, modelli, opinione esperta</span></div>
+              </div>
+
+              <div class="plan-grid">
+                <article>
+                  <h3>Sequenza da seguire</h3>
+                  <ol id="sequenceList"></ol>
+                </article>
+                <article>
+                  <h3>Output che devi produrre</h3>
+                  <ol id="deliverableList"></ol>
+                </article>
+              </div>
+
+              <article class="daily-plan">
+                <h3>Piano di memorizzazione a ore</h3>
+                <div id="hourPlanList" class="day-plan-list"></div>
+              </article>
+
+              <article class="daily-plan">
+                <h3>Calendario operativo</h3>
+                <div id="dayPlanList" class="day-plan-list"></div>
+              </article>
+
+              <article class="recall-advice">
+                <h3>Active recall consigliato</h3>
+                <div id="recallAdviceBox" class="recall-advice-box"></div>
+              </article>
+
+              <article class="recall-advice">
+                <h3>Fondamento scientifico del metodo</h3>
+                <div id="scienceMethodBox" class="recall-advice-box"></div>
+              </article>
+
+              <article class="recall-advice palace-card">
+                <h3 id="memoryPalaceHeading">Palazzo della memoria</h3>
+                <div id="memoryPalaceBox" class="memory-palace-box"></div>
+              </article>
+
+              <article class="recall-advice">
+                <h3>Controllo finale del piano</h3>
+                <div id="qualityCheckList" class="quality-check-list"></div>
+              </article>
+            </div>
+
+            <article class="saved-research">
+              <div class="section-heading compact-heading">
+                <div>
+                  <h2>Ricerche salvate per argomento</h2>
+                  <p>Ogni percorso generato viene memorizzato localmente e resta recuperabile dal suo argomento.</p>
+                </div>
+              </div>
+              <div id="savedTopicList" class="saved-topic-list"></div>
+            </article>
+          </section>
+
+          <section class="panel" id="board">
+            <div class="section-heading">
+              <div>
+                <h2 id="boardHeading">Tabellone delle idee</h2>
+                <p id="boardSubtitle">Usa note e connessioni per trasformare un argomento in una rete mentale chiara, utile per capire, ricordare e generare nuove idee.</p>
+              </div>
+              <button id="seedBoardBtn" class="secondary-button" type="button">Genera ancore</button>
+            </div>
+            <p id="boardStatus" class="status-line"></p>
+
+            <div class="study-rail board-rail">
+              <form id="noteBoardForm" class="card-form board-form">
+                <h3 id="boardNoteHeading">Nuova nota</h3>
+                <label>
+                  <span id="noteTitleLabel">Titolo</span>
+                  <input id="noteTitleInput" maxlength="80" placeholder="Es. Variabile chiave, tesi centrale, passaggio critico..." />
+                </label>
+                <label>
+                  <span id="noteBodyLabel">Contenuto</span>
+                  <textarea id="noteBodyInput" rows="5" placeholder="Scrivi il concetto, il dubbio, il nesso o l'idea che vuoi fissare."></textarea>
+                </label>
+                <label>
+                  <span id="noteTypeLabel">Tipo di nota</span>
+                  <select id="noteTypeInput">
+                    <option value="concept">Concetto</option>
+                    <option value="evidence">Evidenza</option>
+                    <option value="contrast">Contrasto</option>
+                    <option value="application">Applicazione</option>
+                    <option value="question">Domanda</option>
+                  </select>
+                </label>
+                <button id="addBoardNoteBtn" class="primary-button" type="submit">Aggiungi nota</button>
+              </form>
+
+              <form id="connectionForm" class="card-form board-form">
+                <h3 id="boardLinkHeading">Crea connessione</h3>
+                <label>
+                  <span id="connectionFromLabel">Da nota</span>
+                  <select id="connectionFromInput"></select>
+                </label>
+                <label>
+                  <span id="connectionToLabel">A nota</span>
+                  <select id="connectionToInput"></select>
+                </label>
+                <label>
+                  <span id="connectionTypeLabel">Tipo di collegamento</span>
+                  <select id="connectionTypeInput">
+                    <option value="cause">Causa</option>
+                    <option value="contrast">Contrasto</option>
+                    <option value="example">Esempio</option>
+                    <option value="sequence">Sequenza</option>
+                    <option value="application">Applicazione</option>
+                  </select>
+                </label>
+                <button id="addConnectionBtn" class="primary-button" type="submit">Collega</button>
+              </form>
+            </div>
+
+            <div class="science-box">
+              <h3 id="boardScienceHeading">Perché funziona</h3>
+              <ol id="boardScienceList">
+                <li>Le connessioni tra idee aumentano elaborazione e recupero.</li>
+                <li>Le note esternalizzano il carico cognitivo e rendono visibili i nessi.</li>
+                <li>I collegamenti causali, di contrasto e di applicazione generano comprensione più stabile.</li>
+              </ol>
+            </div>
+
+            <article class="challenge-board board-stage">
+              <div>
+                <h3 id="boardMapHeading">Mappa del tabellone</h3>
+                <p id="boardMapSubtitle">Le note vengono raggruppate per argomento e collegate tra loro per creare una struttura riutilizzabile.</p>
+              </div>
+              <div id="boardSurface" class="board-surface"></div>
+            </article>
+
+            <article class="recall-advice">
+              <h3 id="boardConnectionsHeading">Connessioni generate</h3>
+              <div id="boardConnections" class="quality-check-list"></div>
+            </article>
+          </section>
+
+          <section class="panel" id="reasoning">
+            <div class="section-heading">
+              <div>
+                <h2 id="reasoningHeading">Ragionamento rapido</h2>
+                <p id="reasoningSubtitle">Stringi l'argomento, genera idee e costruisci decisioni veloci senza perdere struttura.</p>
+              </div>
+              <button id="newReasoningBtn" class="secondary-button compact" type="button">Nuovo sprint</button>
+            </div>
+
+            <div class="reasoning-grid">
+              <article class="reasoning-panel">
+                <p class="eyebrow" id="reasoningEyebrow">Sprint cognitivo</p>
+                <label>
+                  <span id="reasoningTopicLabel">Tema libero dello sprint</span>
+                  <input id="reasoningTopicInput" maxlength="120" placeholder="Es. idea business, dubbio personale, decisione difficile, concetto da chiarire..." />
+                </label>
+                <h3 id="reasoningSprintTitle">Scrivi un tema per iniziare</h3>
+                <p id="reasoningSprintLead">Il sistema proporrà un set rapido di domande e angoli utili per pensare meglio in poco tempo, anche senza argomento attivo.</p>
+                <div id="reasoningPromptGrid" class="reasoning-prompt-grid"></div>
+              </article>
+
+              <article class="reasoning-panel">
+                <p class="eyebrow" id="reasoningOutputEyebrow">Insight operativo</p>
+                <h3 id="reasoningOutputTitle">Scrivi il tuo ragionamento</h3>
+                <p id="reasoningOutputLead">Sintetizza idea, decisione o intuizione in modo breve, chiaro e utilizzabile.</p>
+                <label>
+                  Sintesi veloce
+                  <textarea id="reasoningNoteInput" rows="9" placeholder="Tesi rapida, struttura minima, vincolo, decisione, verifica."></textarea>
+                </label>
+                <div class="reasoning-actions">
+                  <button id="saveReasoningBtn" class="primary-button" type="button">Salva insight</button>
+                </div>
+                <p class="status-line" id="reasoningStatus"></p>
+                <article class="science-box reasoning-support-card">
+                  <h3 id="reasoningQuestionsHeading">Domande guida</h3>
+                  <div id="reasoningQuestionsFlow" class="guided-question-grid"></div>
+                </article>
+                <article class="science-box reasoning-support-card">
+                  <h3 id="reasoningEcologyHeading">Validità ecologica</h3>
+                  <div id="reasoningEcologyFlow" class="guided-question-grid"></div>
+                </article>
+                <article class="science-box reasoning-support-card">
+                  <h3>Controllo di trasferibilità</h3>
+                  <p id="reasoningEcologyStatus" class="status-line">Compila il blocco di validità ecologica: qui vedrai quanto l'idea è pronta per la realtà.</p>
+                  <div id="reasoningEcologyCoach" class="quality-check-list"></div>
+                </article>
+                <div id="reasoningSavedList" class="day-plan-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel" id="diary">
+            <div class="section-heading">
+              <div>
+                <h2 id="diaryHeading">Diario adattivo</h2>
+                <p id="diarySubtitle">Una pagina quotidiana per raccogliere idee, pattern mentali, collegamenti con il percorso attivo e prove reali da testare.</p>
+              </div>
+              <button id="diarySaveBtn" class="primary-button compact" type="button">Salva giornata</button>
+            </div>
+
+            <div class="reasoning-grid">
+              <article class="challenge-board">
+                <div class="log-meta-row">
+                  <strong id="diaryDateLabel">Oggi</strong>
+                  <span id="diaryAdaptiveLabel">Direzione adattiva</span>
+                </div>
+                <p id="diaryLead">Scrivi poco ma bene: osserva, chiarisci, collega, sperimenta.</p>
+                <article class="science-box reasoning-support-card">
+                  <h3 id="diaryContextHeading">Contesto letto oggi</h3>
+                  <div id="diaryContextList" class="quality-check-list"></div>
+                </article>
+                <article class="science-box reasoning-support-card">
+                  <h3 id="diaryPromptIntro">Le domande cambiano in base al tuo stato attuale e all'argomento che stai seguendo.</h3>
+                  <div id="diaryPromptList" class="guided-question-grid"></div>
+                </article>
+              </article>
+
+              <article class="reasoning-panel">
+                <p class="eyebrow" id="diaryOutputEyebrow">Pagina del giorno</p>
+                <label>
+                  <span id="diaryTitleLabel">Titolo della pagina</span>
+                  <input id="diaryTitleInput" maxlength="120" placeholder="Es. Idea del giorno, punto di svolta, dubbio da chiarire..." />
+                </label>
+                <p class="status-line" id="diaryStatus"></p>
+                <div class="inline-actions">
+                  <button id="diaryResetDraftBtn" class="mini-button" type="button">Pulisci bozza</button>
+                  <button class="mini-button" type="button" data-topic-jump="planner" data-topic-selector="#planForm">Apri Percorso</button>
+                  <button class="mini-button" type="button" data-section-jump="#anxietyAdaptiveShell">Apri Rientro</button>
+                </div>
+                <div id="diaryEntryList" class="day-plan-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel" id="capture">
+            <div class="section-heading">
+              <div>
+                <h2>Crea schede che restano in memoria</h2>
+                <p>Una buona scheda chiede una sola cosa, obbliga il recupero dalla memoria e collega il concetto a un uso reale.</p>
+              </div>
+            </div>
+
+            <form id="cardForm" class="card-form">
+              <label>
+                Cosa vuoi ricordare?
+                <input id="questionInput" required maxlength="180" placeholder="Es. Qual è l'idea centrale di questo concetto?" />
+              </label>
+              <label>
+                Risposta essenziale
+                <textarea id="answerInput" required rows="4" placeholder="Scrivi la risposta minima, precisa, verificabile."></textarea>
+              </label>
+              <div class="grid-two">
+                <label>
+                Contesto o esempio reale
+                  <input id="contextInput" maxlength="160" placeholder="Es. In quale situazione useresti questa conoscenza?" />
+                </label>
+                <label>
+                Tag
+                  <input id="tagInput" maxlength="40" placeholder="materia, progetto, esame..." />
+                </label>
+              </div>
+              <div class="grid-two">
+                <label>
+                  Tipo di conoscenza
+                  <select id="typeInput">
+                    <option value="fatto">Fatto</option>
+                    <option value="procedura">Procedura</option>
+                    <option value="decisione">Decisione</option>
+                    <option value="principio">Principio</option>
+                  </select>
+                </label>
+                <label>
+                  Difficoltà iniziale
+                  <select id="difficultyInput">
+                    <option value="1">Facile</option>
+                    <option value="2" selected>Media</option>
+                    <option value="3">Difficile</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="science-box">
+                <h3>Protocollo rapido</h3>
+                <ol>
+                  <li>Riduci il contenuto a una domanda atomica.</li>
+                  <li>Rispondi senza guardare, poi confronta.</li>
+                  <li>Spiega ad alta voce come se parlassi a un principiante.</li>
+                  <li>Associa un esempio, un gesto o una decisione pratica.</li>
+                </ol>
+              </div>
+
+              <article class="science-box">
+                <h3>Qualità scientifica della scheda</h3>
+                <p id="cardCoachStatus" class="status-line">Scrivi domanda e risposta: qui comparirà il controllo qualità.</p>
+                <div id="cardCoachList" class="quality-check-list"></div>
+              </article>
+
+              <button class="primary-button" id="submitCardBtn" type="submit">Aggiungi alla memoria</button>
+            </form>
+          </section>
+
+          <section class="panel" id="review">
+            <div class="section-heading">
+              <div>
+                <h2>Ripasso con richiamo attivo</h2>
+                <p>Prima recuperi dalla memoria, poi controlli. La valutazione decide quando rivedrai la scheda.</p>
+              </div>
+              <button id="startReviewBtn" class="primary-button compact" type="button">Avvia</button>
+            </div>
+            <div id="reviewQuickLinks" class="inline-actions"></div>
+            <article class="science-box review-strategy-card">
+              <h3>Strategia di ripasso consigliata</h3>
+              <p id="reviewStrategyStatus" class="status-line">Quando inizi, qui comparirà il tipo di ripasso più utile in questo momento.</p>
+              <div id="reviewStrategyActions" class="inline-actions"></div>
+            </article>
+
+            <div class="study-rail">
+              <article class="timer-card">
+                <div>
+                  <p class="eyebrow" id="timerEyebrow">Pomodoro di studio</p>
+                  <h3 id="timerDisplay">25:00</h3>
+                  <p id="timerMode">Focus attivo</p>
+                </div>
+                <div class="timer-controls">
+                  <label class="timer-select">
+                    <span id="timerPresetLabel">Focus</span>
+                    <select id="timerPresetInput">
+                      <option value="15">15 min</option>
+                      <option value="25" selected>25 min</option>
+                      <option value="45">45 min</option>
+                      <option value="60">60 min</option>
+                    </select>
+                  </label>
+                  <div class="timer-buttons">
+                    <button id="timerStartBtn" class="secondary-button compact" type="button">Avvia</button>
+                    <button id="timerPauseBtn" class="mini-button" type="button">Pausa</button>
+                    <button id="timerResetBtn" class="mini-button" type="button">Reset</button>
+                  </div>
+                </div>
+              </article>
+
+              <article class="guide-card">
+                <p class="eyebrow" id="studyGuideEyebrow">Guida attiva</p>
+                <h3 id="studyGuideHeading">Viaggio guidato</h3>
+                <p id="studyGuideStatus">L'app ti accompagna passo passo: focus, richiamo, controllo, applicazione, correzione.</p>
+                <div id="studyGuideList" class="guide-step-list"></div>
+              </article>
+            </div>
+
+            <div id="studyFlowSections" class="study-flow-sections"></div>
+
+            <div class="review-card" id="reviewCard">
+              <p class="status-line" id="reviewStatus">Nessuna sessione avviata.</p>
+              <h3 id="reviewQuestion">Aggiungi una scheda o avvia il ripasso.</h3>
+              <label class="confidence-row">
+                <span id="confidenceLabel">Sicurezza percepita</span>
+                <select id="confidenceInput">
+                  <option value="1">Bassa</option>
+                  <option value="2" selected>Media</option>
+                  <option value="3">Alta</option>
+                </select>
+              </label>
+              <textarea id="recallInput" rows="4" placeholder="Scrivi qui la risposta dalla memoria prima di rivelare."></textarea>
+              <button id="revealBtn" class="secondary-button" type="button">Rivela risposta</button>
+              <div class="answer-box hidden" id="answerBox">
+                <p id="reviewAnswer"></p>
+                <small id="reviewContext"></small>
+              </div>
+              <div class="rating-row hidden" id="ratingRow">
+                <button type="button" data-rating="again">Di nuovo</button>
+                <button type="button" data-rating="hard">Difficile</button>
+                <button type="button" data-rating="good">Buona</button>
+                <button type="button" data-rating="easy">Facile</button>
+              </div>
+              <p class="status-line" id="reviewDebrief"></p>
+            </div>
+          </section>
+
+          <section class="panel" id="repetitions">
+            <div class="section-heading">
+              <div>
+                <h2>Ripetizioni adattive</h2>
+                <p>Ogni giorno il sistema propone sfide di studio e argomentazione calibrate sul piano attivo, sulla temporizzazione e sulle schede in scadenza.</p>
+              </div>
+              <button id="generateDailyBtn" class="secondary-button" type="button">Genera priorità</button>
+            </div>
+            <div class="challenge-board">
+              <div>
+                <h3 id="dailyChallengeTitle">Sfide di oggi</h3>
+                <p id="dailyChallengeStatus">Genera un piano e crea alcune schede per iniziare.</p>
+              </div>
+              <div id="dailyChallengeList" class="day-plan-list"></div>
+            </div>
+          </section>
+
+          <section class="panel" id="anxiety">
+            <div class="section-heading">
+              <div>
+                <h2 id="anxietyHeading">Rientro a terra</h2>
+                <p id="anxietySubtitle">Uno spazio guidato per razionalizzare, rallentare e scegliere una risposta utile nei picchi di ansia e nel loop dell'OCD.</p>
+              </div>
+            </div>
+
+            <article class="science-box analytics-insight-card">
+              <h3 id="anxietySafetyHeading">Nota importante</h3>
+              <p id="anxietySafetyText">Questa sezione si ispira a strumenti CBT ed ERP e serve come supporto pratico, non sostituisce terapia, medico o emergenza. Se senti rischio immediato per te o per altri, o sintomi fisici acuti, cerca aiuto urgente.</p>
+            </article>
+
+            <div id="anxietyCheckInShell" class="anxiety-module-stack"></div>
+            <div id="anxietyAdaptiveShell" class="anxiety-module-stack"></div>
+            <div id="anxietyAbcShell" class="anxiety-module-stack"></div>
+            <div id="anxietyDistortionShell" class="anxiety-module-stack"></div>
+            <div id="anxietyDetectiveShell" class="anxiety-module-stack"></div>
+            <div id="anxietyResetShell" class="anxiety-module-stack"></div>
+            <div id="anxietyMicroShell" class="anxiety-module-stack"></div>
+
+            <div class="study-rail">
+              <article class="reasoning-panel" id="anxiety-ground-module">
+                <p class="eyebrow" id="anxietyNowEyebrow">Stato adesso</p>
+                <h3 id="anxietyNowTitle">Riconosci cosa sta succedendo</h3>
+                <p id="anxietyNowLead">Dai un nome al momento: etichettare il pattern abbassa confusione e ti riporta al processo.</p>
+                <div id="anxietyModeButtons" class="mode-chip-row">
+                  <button class="mini-button" type="button" data-anxiety-mode="spike">Picco ansioso</button>
+                  <button class="mini-button" type="button" data-anxiety-mode="obsession">Ossessione</button>
+                  <button class="mini-button" type="button" data-anxiety-mode="compulsion">Urge di compulsione</button>
+                  <button class="mini-button" type="button" data-anxiety-mode="reassurance">Ricerca di rassicurazione</button>
+                  <button class="mini-button" type="button" data-anxiety-mode="derealization">Confusione / distacco</button>
+                </div>
+                <label>
+                  <span id="anxietyDistressLabel">Intensità percepita</span>
+                  <select id="anxietyDistressInput">
+                    <option value="2">2/10</option>
+                    <option value="4">4/10</option>
+                    <option value="6" selected>6/10</option>
+                    <option value="8">8/10</option>
+                    <option value="10">10/10</option>
+                  </select>
+                </label>
+                <label>
+                  <span id="anxietyFactsLabel">Fatti osservabili adesso</span>
+                  <textarea id="anxietyFactsInput" rows="4" placeholder="Cosa so con certezza adesso? Dove sono? Cosa vedo? Cosa sta davvero accadendo nel presente?"></textarea>
+                </label>
+                <button id="groundingPlanBtn" class="primary-button" type="button">Genera rientro a terra</button>
+                <article class="science-box anxiety-output-box">
+                  <h3 id="groundingOutputHeading">Rientro a terra</h3>
+                  <p id="groundingOutput"></p>
+                </article>
+              </article>
+
+              <article class="reasoning-panel" id="anxiety-thought-module">
+                <p class="eyebrow" id="thoughtRecordEyebrow">Pensiero e realtà</p>
+                <h3 id="thoughtRecordTitle">Scheda cognitiva rapida</h3>
+                <p id="thoughtRecordLead">Questa parte serve a separare trigger, previsione temuta, prove e risposta più equilibrata.</p>
+                <label>
+                  <span id="anxietyTriggerLabel">Trigger o situazione</span>
+                  <textarea id="anxietyTriggerInput" rows="3" placeholder="Cosa ha acceso il loop o il crollo ansioso?"></textarea>
+                </label>
+                <label>
+                  <span id="anxietyThoughtLabel">Pensiero automatico</span>
+                  <textarea id="anxietyThoughtInput" rows="3" placeholder="Qual è il pensiero catastrofico o ossessivo che sta spingendo?"></textarea>
+                </label>
+                <label>
+                  <span id="anxietyEvidenceForLabel">Cosa sembra confermarlo</span>
+                  <textarea id="anxietyEvidenceForInput" rows="3" placeholder="Quali segnali ti fanno pensare che sia vero?"></textarea>
+                </label>
+                <label>
+                  <span id="anxietyEvidenceAgainstLabel">Cosa lo ridimensiona</span>
+                  <textarea id="anxietyEvidenceAgainstInput" rows="3" placeholder="Quali fatti concreti lo mettono in dubbio o lo ridimensionano?"></textarea>
+                </label>
+                <label>
+                  <span id="anxietyBalancedLabel">Risposta più equilibrata</span>
+                  <textarea id="anxietyBalancedInput" rows="4" placeholder="Una risposta più realistica, sobria e non rassicuratoria."></textarea>
+                </label>
+                <label>
+                  <span id="anxietyNextActionLabel">Prossima azione utile</span>
+                  <textarea id="anxietyNextActionInput" rows="3" placeholder="Qual è il prossimo passo concreto, sicuro e piccolo?"></textarea>
+                </label>
+              </article>
+            </div>
+
+            <article class="challenge-board" id="anxiety-ocd-module">
+              <div>
+                <h3 id="ocdPlanHeading">Piano OCD: non alimentare il rituale</h3>
+                <p id="ocdPlanLead">Usa questo blocco per riconoscere ossessione, compulsione e risposta ERP minima senza trasformare l'app in una rassicurazione ripetuta.</p>
+              </div>
+              <div class="grid-two">
+                <label>
+                  <span id="ocdTriggerLabel">Ossessione o dubbio</span>
+                  <textarea id="ocdTriggerInput" rows="3" placeholder="Qual è il dubbio, la paura o l'immagine che insiste?"></textarea>
+                </label>
+                <label>
+                  <span id="ocdCompulsionLabel">Compulsione o ricerca di rassicurazione</span>
+                  <textarea id="ocdCompulsionInput" rows="3" placeholder="Cosa senti l'urgenza di fare per abbassare subito l'ansia?"></textarea>
+                </label>
+                <div class="delay-config-card">
+                  <span id="ocdDelayLabel">Finestra di resistenza</span>
+                  <div class="delay-config-grid">
+                    <label>
+                      <span id="ocdDelayValueLabel">Durata</span>
+                      <input id="ocdDelayValueInput" type="number" min="1" step="1" value="5" />
+                    </label>
+                    <label>
+                      <span id="ocdDelayUnitLabel">Unità</span>
+                      <select id="ocdDelayUnitInput">
+                        <option value="minutes">Minuti</option>
+                        <option value="hours">Ore</option>
+                        <option value="days">Giorni</option>
+                        <option value="weeks">Settimane</option>
+                      </select>
+                    </label>
+                  </div>
+                  <p class="status-line" id="ocdDelaySummary">Dilazione attuale: 5 minuti.</p>
+                </div>
+                <label>
+                  <span id="ocdUncertaintyLabel">Frase di tolleranza all'incertezza</span>
+                  <textarea id="ocdUncertaintyInput" rows="3" placeholder="Es. Posso non risolvere questo dubbio adesso e lasciare che l'ansia faccia il suo corso."></textarea>
+                </label>
+                <label class="grid-span-two">
+                  <span id="ocdSafeActionLabel">Azione sicura per i prossimi minuti</span>
+                  <textarea id="ocdSafeActionInput" rows="3" placeholder="Es. resto seduto, respiro, continuo il compito, bevo acqua, esco dal bagno, riprendo il punto precedente."></textarea>
+                </label>
+              </div>
+              <article class="timer-card anxiety-timer-card">
+                <div>
+                  <p class="eyebrow" id="ocdTimerEyebrow">Dilazione della risposta</p>
+                  <h3 id="ocdTimerDisplay">05:00</h3>
+                  <p id="ocdTimerLead">Usa il timer per rimandare il rituale e osservare il picco senza agire subito.</p>
+                </div>
+                <div class="timer-buttons">
+                  <button id="ocdTimerStartBtn" class="secondary-button compact" type="button">Avvia timer</button>
+                  <button id="ocdTimerPauseBtn" class="mini-button" type="button">Pausa</button>
+                  <button id="ocdTimerResetBtn" class="mini-button" type="button">Reset</button>
+                </div>
+              </article>
+              <button id="ocdPlanBtn" class="primary-button" type="button">Aggiorna piano OCD</button>
+              <article class="science-box anxiety-output-box">
+                <h3 id="ocdPlanOutputHeading">Risposta consigliata del momento</h3>
+                <p id="ocdPlanOutput"></p>
+              </article>
+            </article>
+
+            <article class="challenge-board" id="anxiety-alternatives-module">
+              <div>
+                <h3 id="anxietyAlternativeHeading">Attività alternative ai rituali</h3>
+                <p id="anxietyAlternativeLead">Una lista di azioni brevi, neutrali e non rassicuratorie per attraversare l'urgenza senza eseguire la compulsione.</p>
+              </div>
+              <div id="anxietyAlternativeList" class="day-plan-list"></div>
+              <article class="science-box">
+                <h3 id="anxietyNeuroHeading">Perché possono aiutare</h3>
+                <div id="anxietyNeuroList" class="quality-check-list"></div>
+              </article>
+            </article>
+
+            <article class="challenge-board" id="anxiety-habits-module">
+              <div>
+                <h3 id="anxietyHabitHeading">Calendario abitudini</h3>
+                <p id="anxietyHabitLead">Segna i giorni in cui non hai compulsato, annota come ti senti e osserva la continuità nel tempo.</p>
+              </div>
+              <div class="habit-toolbar">
+                <button id="anxietyHabitPrevBtn" class="mini-button" type="button" aria-label="Mese precedente">◀</button>
+                <strong id="anxietyHabitMonthLabel">Maggio 2026</strong>
+                <button id="anxietyHabitNextBtn" class="mini-button" type="button" aria-label="Mese successivo">▶</button>
+                <div class="habit-streak-box">
+                  <span id="anxietyHabitStreakLabel">Serie attuale</span>
+                  <strong id="anxietyHabitStreakValue">0 giorni</strong>
+                </div>
+              </div>
+              <div id="anxietyHabitCalendar" class="habit-calendar" aria-label="Calendario abitudini OCD"></div>
+              <div class="grid-two">
+                <label>
+                  <span id="anxietyHabitDateLabel">Giorno selezionato</span>
+                  <input id="anxietyHabitDateInput" type="date" />
+                </label>
+                <label>
+                  <span id="anxietyHabitResultLabel">Esito del giorno</span>
+                  <select id="anxietyHabitResultInput">
+                    <option value="unset">Non segnato</option>
+                    <option value="clear">Nessuna compulsione</option>
+                    <option value="partial">Compulsione ridotta / rimandata</option>
+                    <option value="compulsed">Ho compulsato</option>
+                  </select>
+                </label>
+                <label class="grid-span-two">
+                  <span id="anxietyHabitNoteLabel">Nota su come mi sento e perché</span>
+                  <textarea id="anxietyHabitNoteInput" rows="4" placeholder="Che giornata è stata? Cosa ha aiutato? Dove hai retto meglio o peggio?"></textarea>
+                </label>
+              </div>
+              <button id="anxietyHabitSaveBtn" class="secondary-button" type="button">Salva giornata</button>
+              <p class="status-line" id="anxietyHabitStatus"></p>
+            </article>
+
+            <article class="challenge-board" id="anxiety-rationalization-module">
+              <div>
+                <h3 id="anxietyLogHeading">Schema razionalizzante</h3>
+                <p id="anxietyLogLead">Registra l'episodio in modo sobrio: situazione, distorsione, risposta razionale e differenza prima/dopo.</p>
+              </div>
+              <div class="grid-two">
+                <label>
+                  <span id="anxietyLogDateLabel">Data e ora</span>
+                  <input id="anxietyLogDateInput" type="datetime-local" />
+                </label>
+                <label>
+                  <span id="anxietyLogPerceivedLabel">Ansia percepita</span>
+                  <select id="anxietyLogPerceivedInput">
+                    <option value="2">2/10</option>
+                    <option value="4">4/10</option>
+                    <option value="6" selected>6/10</option>
+                    <option value="8">8/10</option>
+                    <option value="10">10/10</option>
+                  </select>
+                </label>
+                <label class="grid-span-two">
+                  <span id="anxietyLogSituationLabel">Situazione</span>
+                  <textarea id="anxietyLogSituationInput" rows="3" placeholder="Cosa è successo, dove eri, cosa ha acceso il dubbio o il picco?"></textarea>
+                </label>
+                <label>
+                  <span id="anxietyLogDistortionLabel">Distorsione cognitiva</span>
+                  <select id="anxietyLogDistortionInput">
+                    <option value="catastrophizing">Catastrofizzazione</option>
+                    <option value="allOrNothing">Pensiero tutto o nulla</option>
+                    <option value="overestimation">Sovrastima del rischio</option>
+                    <option value="intoleranceUncertainty">Intolleranza all'incertezza</option>
+                    <option value="emotionalReasoning">Ragionamento emotivo</option>
+                    <option value="personalization">Personalizzazione</option>
+                    <option value="mindReading">Lettura della mente</option>
+                  </select>
+                </label>
+                <label>
+                  <span id="anxietyLogPostLabel">Ansia post-razionalizzazione</span>
+                  <select id="anxietyLogPostInput">
+                    <option value="0">0/10</option>
+                    <option value="2">2/10</option>
+                    <option value="4" selected>4/10</option>
+                    <option value="6">6/10</option>
+                    <option value="8">8/10</option>
+                    <option value="10">10/10</option>
+                  </select>
+                </label>
+                <label class="grid-span-two">
+                  <span id="anxietyLogRationalizationLabel">Razionalizzazione</span>
+                  <textarea id="anxietyLogRationalizationInput" rows="4" placeholder="Qual è la lettura più sobria, concreta e meno fusa con il pensiero?"></textarea>
+                </label>
+              </div>
+              <button id="anxietyLogSaveBtn" class="primary-button" type="button">Salva schema</button>
+              <p class="status-line" id="anxietyLogStatus"></p>
+              <div id="anxietyLogList" class="day-plan-list"></div>
+            </article>
+
+            <div id="anxietyIdentityShell" class="anxiety-module-stack"></div>
+            <div id="anxietyGratitudeShell" class="anxiety-module-stack"></div>
+            <div id="anxietyProgressShell" class="anxiety-module-stack"></div>
+            <div id="anxietySettingsShell" class="anxiety-module-stack"></div>
+          </section>
+
+          <section class="panel" id="apply">
+            <div class="section-heading">
+              <div>
+                <h2>Trasferisci nella pratica</h2>
+                <p>La memoria diventa competenza quando sai usare il concetto in un caso concreto, sotto vincoli reali.</p>
+              </div>
+            </div>
+            <div class="challenge-board">
+              <div>
+                <h3>Scenario</h3>
+                <p id="challengeText">Crea almeno tre schede, poi genera una sfida applicativa.</p>
+              </div>
+              <div id="applicationList" class="day-plan-list"></div>
+              <label>
+                La tua applicazione
+                <textarea id="applicationInput" rows="7" placeholder="Spiega che decisione prenderesti, perché, e quale segnale useresti per correggerti."></textarea>
+              </label>
+              <article class="science-box">
+                <h3>Controllo qualità della risposta</h3>
+                <p id="applicationCoachStatus" class="status-line">Scegli uno scenario: qui vedrai se la risposta è davvero applicabile.</p>
+                <div id="applicationCoachList" class="quality-check-list"></div>
+              </article>
+              <button id="saveApplicationBtn" class="primary-button" type="button">Valida applicazione</button>
+              <p class="status-line" id="applicationStatus"></p>
+            </div>
+          </section>
+
+          <section class="panel" id="analytics">
+            <div class="section-heading">
+              <div>
+                <h2>Grafici di apprendimento</h2>
+                <p>Visualizza andamento, carico futuro e copertura per argomento. I grafici si aggiornano mentre studi.</p>
+              </div>
+            </div>
+
+            <div class="topic-report-grid analytics-guide-grid">
+              <article class="report-card">
+                <h3 id="analyticsGuideHeading">Come leggere questi dati</h3>
+                <div id="analyticsGuideList" class="quality-check-list"></div>
+              </article>
+              <article class="report-card">
+                <h3 id="analyticsActionHeading">Cosa fare adesso</h3>
+                <div id="analyticsActionList" class="quality-check-list"></div>
+              </article>
+            </div>
+
+            <article class="science-box analytics-insight-card">
+              <h3 id="analyticsTopicHeading">Lettura del tema attivo</h3>
+              <p id="analyticsTopicInsight"></p>
+            </article>
+
+            <div id="analyticsSummary" class="dashboard analytics-summary"></div>
+
+            <div class="analytics-grid">
+              <article class="chart-card">
+                <h3>Stabilità per argomento</h3>
+                <p>Quanto a lungo le schede restano ricordabili prima del prossimo ripasso.</p>
+                <div id="stabilityChart" class="bar-chart"></div>
+              </article>
+              <article class="chart-card">
+                <h3>Ripassi ultimi 14 giorni</h3>
+                <p>Frequenza reale di richiamo attivo, non semplice rilettura.</p>
+                <div id="reviewChart" class="bar-chart compact-chart"></div>
+              </article>
+              <article class="chart-card">
+                <h3>Carico prossimo</h3>
+                <p>Distribuzione delle schede che torneranno oggi, entro 3 giorni, entro 7 giorni o dopo.</p>
+                <div id="loadChart" class="bar-chart"></div>
+              </article>
+              <article class="chart-card">
+                <h3>Copertura dei percorsi</h3>
+                <p>Relazione tra piani salvati, schede create e applicazioni scritte.</p>
+                <div id="coverageChart" class="bar-chart"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="hidden" id="store" aria-hidden="true">
+            <div class="section-heading">
+              <div>
+                <h2 id="storeHeading">Accesso e installazione</h2>
+                <p id="storeSubtitle">Utilizzabile subito, installabile come web app e pronta per Android.</p>
+              </div>
+              <div class="xp-pill" id="ownerAccessBadge">Build attiva</div>
+            </div>
+
+            <div class="store-grid">
+              <article class="store-card title-card">
+                <p class="eyebrow" id="titleEyebrow">Titolo consigliato</p>
+                <h3 id="storeTitleSuggestion">Atlas Recall</h3>
+                <p id="storePitch">Trasforma qualunque argomento in un percorso di apprendimento adattivo, con richiamo attivo, ripassi intelligenti e applicazione reale.</p>
+              </article>
+
+              <article class="store-card">
+                <h3 id="marketHeading">Cosa può funzionare nel 2026</h3>
+                <div id="marketInsightList" class="store-list"></div>
+              </article>
+
+              <article class="store-card free-card">
+                <h3 id="freeHeading">Uso immediato</h3>
+                <div id="freeTierList" class="store-list"></div>
+              </article>
+
+              <article class="store-card">
+                <h3 id="premiumHeading">Accesso diretto</h3>
+                <div id="premiumTierList" class="store-list"></div>
+              </article>
+
+              <article class="store-card">
+                <h3 id="quickHeading">Packaging Android</h3>
+                <div id="quickUseList" class="store-list"></div>
+              </article>
+
+              <article class="store-card widget-card">
+                <h3 id="widgetHeading">Widget rapido</h3>
+                <div class="phone-widget-preview" aria-label="Anteprima widget">
+                  <div class="widget-topline">
+                    <span id="widgetPreviewTopic">Atlas Recall</span>
+                    <strong id="widgetPreviewLevel">L1</strong>
+                  </div>
+                  <div class="mini-map-track" id="widgetPreviewTrack"></div>
+                  <p id="widgetPreviewQuest">Prossima priorità: crea una domanda atomica.</p>
+                </div>
+                <div id="widgetFeatureList" class="store-list"></div>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel" id="library">
+            <div class="section-heading">
+              <div>
+                <h2>Archivio</h2>
+                <p>Controlla copertura, prossime revisioni e punti deboli.</p>
+              </div>
+              <input id="searchInput" class="search" placeholder="Cerca..." />
+            </div>
+            <div class="topic-report-grid library-grid">
+              <article class="report-card library-panel">
+                <h3 id="domainArchiveHeading">Domini e percorsi</h3>
+                <p id="domainArchiveSubtitle">Ogni argomento viene salvato nel suo macro-insieme con fase, stabilità della memoria e avanzamento.</p>
+                <div id="domainList" class="saved-topic-list"></div>
+              </article>
+              <article class="report-card library-panel">
+                <h3 id="cardArchiveHeading">Schede salvate</h3>
+                <p id="cardArchiveSubtitle">Consulta domande, risposte e prossime revisioni da un unico archivio.</p>
+                <div id="cardList" class="card-list"></div>
+              </article>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <template id="cardItemTemplate">
+      <article class="memory-item">
+        <div>
+          <span class="tag"></span>
+          <h3></h3>
+          <p></p>
+          <small></small>
+        </div>
+        <div class="item-actions">
+          <button class="mini-button edit" type="button">Modifica</button>
+          <button class="mini-button delete" type="button">Elimina</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="app.js"></script>
+  </body>
+</html>
